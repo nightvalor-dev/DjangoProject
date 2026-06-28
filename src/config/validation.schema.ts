@@ -14,4 +14,10 @@ export const validationSchema = Joi.object({
 
   JWT_SECRET: Joi.string().min(32).required(),
   JWT_REFRESH_SECRET: Joi.string().min(32).required(),
+
+  EMAIL_HOST: Joi.string().required(),
+  EMAIL_PORT: Joi.number().valid(465, 587).default(587),
+  EMAIL_USER: Joi.string().required(),
+  EMAIL_PASS: Joi.string().required(),
+  EMAIL_FROM: Joi.string().email().required(),
 });

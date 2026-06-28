@@ -3,6 +3,7 @@ import { UserRole } from './roles';
 import { Blog } from '../../blog/entities/blog.entity';
 import { Comment } from '../../comment/entities/comment.entity';
 import { Like } from '../../like/entities/like.entity';
+import { Media } from '../../media/entities/media.entity';
 
 @Entity('users')
 export class User {
@@ -56,4 +57,7 @@ export class User {
 
   @OneToMany(() => Like, (like) => like.user)
   likes!: Like[];
+
+  @OneToMany(() => Media, (media) => media.uploader)
+  media!: Media[];
 }

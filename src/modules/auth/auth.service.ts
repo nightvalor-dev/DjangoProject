@@ -1,4 +1,4 @@
-import {Injectable, ConflictException, UnauthorizedException, BadRequestException} from '@nestjs/common';
+import {Injectable, ConflictException, UnauthorizedException, BadRequestException, Logger} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -10,6 +10,7 @@ import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto } from './dto/forgot-passwd.dto';
 import { ResetPasswordDto } from './dto/reset-passwd.dto';
+import { EmailService } from '../email/email.service';
 
 const BCRYPT_ROUNDS = 12;
 const RESET_TOKEN_BYTES = 32;
@@ -22,11 +23,14 @@ export interface TokenPair {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly emailService: EmailService,
   ) {}
 
   async register(dto: RegisterDto): Promise<{ message: string }> {
@@ -45,9 +49,13 @@ export class AuthService {
     }
 
     const password = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
-    await this.userRepo.save(
+    const saved = await this.userRepo.save(
       this.userRepo.create({ ...dto, email: dto.email.toLowerCase(), password }),
     );
+
+    this.emailService
+      .sendWelcomeEmail(saved.email, saved.username)
+      .catch((err) => this.logger.error(`Welcome email failed for ${saved.email}: ${err.message}`));
 
     return { message: 'Registration successful. Please log in.' };
   }
@@ -109,8 +117,11 @@ export class AuthService {
       resetPasswordExpiry: new Date(Date.now() + RESET_TOKEN_TTL_MS),
     });
 
-    // In production, email rawToken to user. Returned here for development.
-    return { ...SAFE_RESPONSE, resetToken: rawToken };
+    this.emailService
+      .sendPasswordResetEmail(user.email, rawToken)
+      .catch((err) => this.logger.error(`Reset email failed for ${user.email}: ${err.message}`));
+
+    return SAFE_RESPONSE;
   }
 
   async resetPassword(dto: ResetPasswordDto) {

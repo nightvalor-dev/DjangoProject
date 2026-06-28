@@ -1,44 +1,54 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ForbiddenException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiParam } from '@nestjs/swagger';
 import { CategoryService } from './category.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { User } from '../user/entities/user.entity';
-import { UserRole } from '../user/entities/roles';
 
-const ADMIN_ROLES = [UserRole.ADMIN, UserRole.SUPER_ADMIN];
-
+@ApiTags('Categories')
+@ApiBearerAuth('access-token')
 @Controller('categories')
 @UseGuards(JwtAuthGuard)
 export class CategoryController {
   constructor(private readonly categoryService: CategoryService) {}
 
   @Post()
-  create(@CurrentUser() user: User, @Body() dto: CreateCategoryDto) {
-    if (!ADMIN_ROLES.includes(user.role)) throw new ForbiddenException('Admin access required');
+  @ApiOperation({ summary: 'Create a category' })
+  @ApiResponse({ status: 201, description: 'Category created' })
+  @ApiResponse({ status: 409, description: 'Category name already exists' })
+  create(@Body() dto: CreateCategoryDto) {
     return this.categoryService.create(dto);
   }
 
   @Get()
+  @ApiOperation({ summary: 'List all categories' })
+  @ApiResponse({ status: 200, description: 'Category list' })
   findAll() {
     return this.categoryService.findAll();
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Get a category by ID' })
+  @ApiParam({ name: 'id', description: 'Category UUID' })
+  @ApiResponse({ status: 200, description: 'Category found' })
+  @ApiResponse({ status: 404, description: 'Category not found' })
   findOne(@Param('id') id: string) {
     return this.categoryService.findOne(id);
   }
 
   @Patch(':id')
-  update(@CurrentUser() user: User, @Param('id') id: string, @Body() dto: UpdateCategoryDto) {
-    if (!ADMIN_ROLES.includes(user.role)) throw new ForbiddenException('Admin access required');
+  @ApiOperation({ summary: 'Update a category' })
+  @ApiParam({ name: 'id', description: 'Category UUID' })
+  @ApiResponse({ status: 200, description: 'Category updated' })
+  update(@Param('id') id: string, @Body() dto: UpdateCategoryDto) {
     return this.categoryService.update(id, dto);
   }
 
   @Delete(':id')
-  remove(@CurrentUser() user: User, @Param('id') id: string) {
-    if (!ADMIN_ROLES.includes(user.role)) throw new ForbiddenException('Admin access required');
+  @ApiOperation({ summary: 'Delete a category' })
+  @ApiParam({ name: 'id', description: 'Category UUID' })
+  @ApiResponse({ status: 200, description: 'Category deleted' })
+  remove(@Param('id') id: string) {
     return this.categoryService.remove(id);
   }
 }

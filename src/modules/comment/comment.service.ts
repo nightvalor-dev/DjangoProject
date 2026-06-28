@@ -5,7 +5,7 @@ import { Comment } from './entities/comment.entity';
 import { Blog } from '../blog/entities/blog.entity';
 import { User } from '../user/entities/user.entity';
 import { UserRole } from '../user/entities/roles';
-import { PaginationDto } from '../../common/dto/pagination.dto';
+import { PaginationDto } from '../../common/pagination/pagination.dto';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
 

@@ -12,6 +12,7 @@ import { CategoryModule } from './modules/category/category.module';
 import { TagModule } from './modules/tag/tag.module';
 import { CommentModule } from './modules/comment/comment.module';
 import { LikeModule } from './modules/like/like.module';
+import { MediaModule } from './modules/media/media.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { LikeModule } from './modules/like/like.module';
     TagModule,
     CommentModule,
     LikeModule,
+    MediaModule,
   ],
   controllers: [AppController],
   providers: [AppService],

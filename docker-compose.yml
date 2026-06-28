@@ -37,14 +37,23 @@ services:
   promtail:
     image: grafana/promtail:latest
     container_name: promtail
-    volumes: # Fixed: Removed the duplicate line here
+    volumes:
       - ./promtail-config.yaml:/etc/promtail/config.yml
-      # Fixed path to match your active user 'nightvalor' found in your terminal
       - /home/nightvalor/Desktop/WIL/blog-service/logs:/mnt/logs
     command: -config.file=/etc/promtail/config.yml
     restart: unless-stopped
     depends_on:
       - loki
+
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: jaeger
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "4318:4318"    # OTLP HTTP receiver (traces from the app go here)
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    restart: unless-stopped
 
 volumes:
   pgdata:

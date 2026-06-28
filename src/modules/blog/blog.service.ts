@@ -7,9 +7,10 @@ import { Category } from '../category/entities/category.entity';
 import { Like } from '../like/entities/like.entity';
 import { User } from '../user/entities/user.entity';
 import { UserRole } from '../user/entities/roles';
-import { PaginationDto } from '../../common/dto/pagination.dto';
+import { PaginationDto } from '../../common/pagination/pagination.dto';
 import { CreateBlogDto } from './dto/create-blog.dto';
 import { UpdateBlogDto } from './dto/update-blog.dto';
+import { MediaService } from '../media/media.service';
 
 const ADMIN_ROLES = [UserRole.ADMIN, UserRole.SUPER_ADMIN];
 
@@ -24,9 +25,10 @@ export class BlogService {
     private readonly categoryRepo: Repository<Category>,
     @InjectRepository(Like)
     private readonly likeRepo: Repository<Like>,
+    private readonly mediaService: MediaService,
   ) {}
 
-  async create(dto: CreateBlogDto, user: User): Promise<Blog> {
+  async create(dto: CreateBlogDto, user: User, file?: Express.Multer.File): Promise<Blog> {
     const category = await this.categoryRepo.findOne({ where: { name: dto.category } });
     if (!category) throw new NotFoundException('Category not found');
 
@@ -41,7 +43,16 @@ export class BlogService {
       categoryId: category.id,
       tags,
     });
-    return this.blogRepo.save(blog);
+    const saved = await this.blogRepo.save(blog);
+
+    if (file) {
+      const media = await this.mediaService.upload(file, { blogId: saved.id }, user);
+      await this.blogRepo.update(saved.id, { coverImageId: media.id });
+      saved.coverImageId = media.id;
+      saved.coverImage = media;
+    }
+
+    return saved;
   }
 
   async findAll(pagination: PaginationDto, user: User) {

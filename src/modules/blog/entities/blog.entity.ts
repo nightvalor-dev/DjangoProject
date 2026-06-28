@@ -6,6 +6,8 @@ import { Category } from '../../category/entities/category.entity';
 import { Tag } from '../../tag/entities/tag.entity';
 import { Comment } from '../../comment/entities/comment.entity';
 import { Like } from '../../like/entities/like.entity';
+import { Media } from '../../media/entities/media.entity';
+
 
 @Entity('blogs')
 export class Blog {
@@ -46,6 +48,15 @@ export class Blog {
 
   @OneToMany(() => Like, (like) => like.blog)
   likes!: Like[];
+
+  @OneToMany(() => Media, (media) => media.blog)
+  media!: Media[];
+
+  @Column({ nullable: true })
+  coverImageId?: string;
+
+  @ManyToOne(() => Media, { nullable: true, onDelete: 'SET NULL', eager: false })
+  coverImage?: Media;
 
   @Index()
   @Column({ default: false })
